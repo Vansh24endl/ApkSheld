@@ -23,7 +23,7 @@ export function Footer() {
               <Link href="https://linkedin.com" target="_blank" className="flex h-10 w-10 items-center justify-center rounded-xl text-muted-foreground origin-bottom transition-all duration-200 hover:-translate-y-[15px] hover:scale-[1.7] hover:text-primary hover:z-10">
                 <Linkedin className="h-6 w-6" />
               </Link>
-              <Link href="mailto:contact@apkshield.com" className="flex h-10 w-10 items-center justify-center rounded-xl text-muted-foreground origin-bottom transition-all duration-200 hover:-translate-y-[15px] hover:scale-[1.7] hover:text-primary hover:z-10">
+              <Link href="mailto:aaryesh364@gmail.com" className="flex h-10 w-10 items-center justify-center rounded-xl text-muted-foreground origin-bottom transition-all duration-200 hover:-translate-y-[15px] hover:scale-[1.7] hover:text-primary hover:z-10">
                 <Mail className="h-6 w-6" />
               </Link>
               <Link href="/" className="flex h-10 w-10 items-center justify-center rounded-xl text-muted-foreground origin-bottom transition-all duration-200 hover:-translate-y-[15px] hover:scale-[1.7] hover:text-primary hover:z-10">

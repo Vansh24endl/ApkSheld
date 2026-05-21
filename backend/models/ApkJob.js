@@ -1,11 +1,43 @@
 const mongoose = require('mongoose');
 
 const VulnerabilitySchema = new mongoose.Schema({
-  type: String, // e.g., 'Insecure Storage', 'Weak Crypto'
-  severity: { type: String, enum: ['Low', 'Medium', 'High', 'Critical'] },
+  type: String,
+  title: String,
+  severity: { type: String, enum: ['low', 'medium', 'high', 'critical'] },
   description: String,
-  recommendation: String
-});
+  recommendation: String,
+  location: String,
+  cweId: String
+}, { _id: false });
+
+const PermissionAnalysisSchema = new mongoose.Schema({
+  permission: String,
+  isRisky: Boolean,
+  riskLevel: { type: String, enum: ['low', 'medium', 'high', 'critical'] },
+  description: String,
+  protectionLevel: String
+}, { _id: false });
+
+const ManifestSchema = new mongoose.Schema({
+  packageName: String,
+  versionName: String,
+  versionCode: Number,
+  minSdkVersion: Number,
+  targetSdkVersion: Number,
+  permissions: { type: [String], default: [] },
+  activities: { type: [String], default: [] },
+  services: { type: [String], default: [] },
+  receivers: { type: [String], default: [] },
+  providers: { type: [String], default: [] },
+  exported: {
+    activities: { type: [String], default: [] },
+    services: { type: [String], default: [] },
+    receivers: { type: [String], default: [] },
+    providers: { type: [String], default: [] }
+  },
+  debuggable: { type: Boolean, default: false },
+  allowBackup: { type: Boolean, default: false }
+}, { _id: false });
 
 const ApkJobSchema = new mongoose.Schema({
   userId: { type: String, required: true },
@@ -34,7 +66,11 @@ const ApkJobSchema = new mongoose.Schema({
   report: {
     staticAnalysis: String,
     manifestExtracted: Boolean,
-    vulnerabilities: [VulnerabilitySchema]
+    minSdkVersion: Number,
+    targetSdkVersion: Number,
+    manifest: ManifestSchema,
+    permissions: { type: [PermissionAnalysisSchema], default: [] },
+    vulnerabilities: { type: [VulnerabilitySchema], default: [] }
   },
   logs: [{
     stage: String,

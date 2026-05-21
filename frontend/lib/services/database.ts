@@ -48,6 +48,32 @@ function sanitize<T>(data: any): T {
   return JSON.parse(JSON.stringify(data))
 }
 
+function normalizeManifest(job: any, report: any) {
+  const manifest = report?.manifest || {}
+  const exported = manifest.exported || {}
+
+  return {
+    packageName: manifest.packageName || job.filename,
+    versionName: manifest.versionName || '1.0',
+    versionCode: typeof manifest.versionCode === 'number' ? manifest.versionCode : 1,
+    minSdkVersion: manifest.minSdkVersion || report?.minSdkVersion || 21,
+    targetSdkVersion: manifest.targetSdkVersion || report?.targetSdkVersion || 33,
+    permissions: Array.isArray(manifest.permissions) ? manifest.permissions : [],
+    activities: Array.isArray(manifest.activities) ? manifest.activities : [],
+    services: Array.isArray(manifest.services) ? manifest.services : [],
+    receivers: Array.isArray(manifest.receivers) ? manifest.receivers : [],
+    providers: Array.isArray(manifest.providers) ? manifest.providers : [],
+    exported: {
+      activities: Array.isArray(exported.activities) ? exported.activities : [],
+      services: Array.isArray(exported.services) ? exported.services : [],
+      receivers: Array.isArray(exported.receivers) ? exported.receivers : [],
+      providers: Array.isArray(exported.providers) ? exported.providers : []
+    },
+    debuggable: Boolean(manifest.debuggable),
+    allowBackup: Boolean(manifest.allowBackup)
+  }
+}
+
 export async function generateId(): Promise<string> {
   return randomUUID()
 }
@@ -198,6 +224,7 @@ export async function getReportByAPKId(apkId: string): Promise<AnalysisReport | 
   }
   if (!job || !job.report) return undefined;
   
+  const report = job.report
   const vulns = job.report.vulnerabilities || []
   let critical = 0, high = 0, medium = 0, low = 0
   vulns.forEach((v: any) => {
@@ -220,15 +247,8 @@ export async function getReportByAPKId(apkId: string): Promise<AnalysisReport | 
       critical, high, medium, low,
       riskScore: critical * 25 + high * 10 + medium * 5 + low * 1
     },
-    manifest: {
-      packageName: job.filename,
-      versionName: '1.0',
-      versionCode: 1,
-      minSdkVersion: job.report.minSdkVersion || 21,
-      targetSdkVersion: job.report.targetSdkVersion || 33,
-      permissions: [], activities: [], services: [], receivers: [], providers: [], exported: { activities: [], services: [], receivers: [], providers: [] }, debuggable: false, allowBackup: false
-    },
-    permissions: [],
+    manifest: normalizeManifest(job, report),
+    permissions: Array.isArray(report.permissions) ? report.permissions : [],
     vulnerabilities: vulns
   }) as AnalysisReport
 }
@@ -240,7 +260,8 @@ export async function getReportsByUserId(userId: string): Promise<AnalysisReport
     .lean() as any[]
     
   let mappedReports = jobs.map(job => {
-    const vulns = job.report?.vulnerabilities || []
+    const report = job.report || {}
+    const vulns = report.vulnerabilities || []
     let critical = 0, high = 0, medium = 0, low = 0
     vulns.forEach((v: any) => {
       let sev = (v.severity || '').toLowerCase()
@@ -262,15 +283,8 @@ export async function getReportsByUserId(userId: string): Promise<AnalysisReport
         critical, high, medium, low,
         riskScore: critical * 25 + high * 10 + medium * 5 + low * 1
       },
-      manifest: {
-        packageName: job.filename,
-        versionName: '1.0',
-        versionCode: 1,
-        minSdkVersion: job.report?.minSdkVersion || 21,
-        targetSdkVersion: job.report?.targetSdkVersion || 33,
-        permissions: [], activities: [], services: [], receivers: [], providers: [], exported: { activities: [], services: [], receivers: [], providers: [] }, debuggable: false, allowBackup: false
-      },
-      permissions: [],
+      manifest: normalizeManifest(job, report),
+      permissions: Array.isArray(report.permissions) ? report.permissions : [],
       vulnerabilities: vulns
     }
   })
