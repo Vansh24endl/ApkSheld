@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Shield, Menu, X, User, LogOut, LayoutDashboard, Upload, History, Settings } from 'lucide-react'
+import { Shield, Menu, X, User, LogOut, LayoutDashboard, Upload, History, Settings, Bot } from 'lucide-react'
 import { useState } from 'react'
 import { useAuth } from '@/lib/auth-context'
 import { Button } from '@/components/ui/button'
@@ -20,6 +20,7 @@ const navItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/upload', label: 'Upload APK', icon: Upload },
   { href: '/history', label: 'Scan History', icon: History },
+  { href: '/assistant', label: 'Assistant', icon: Bot }
 ]
 
 export function Header() {
@@ -43,7 +44,7 @@ export function Header() {
 
         {/* Desktop Navigation */}
         {isAuthenticated && (
-          <nav className="hidden md:flex items-center gap-1">
+          <nav className="hidden md:flex items-center gap-1 overflow-x-auto scrollbar-none whitespace-nowrap">
             {navItems.map((item) => {
               const Icon = item.icon
               const isActive = pathname === item.href
@@ -52,7 +53,7 @@ export function Header() {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    'flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all',
+                    'flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all min-w-max',
                     isActive
                       ? 'bg-primary/10 text-primary'
                       : 'text-muted-foreground hover:text-foreground hover:bg-muted'
