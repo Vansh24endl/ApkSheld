@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Joyride, CallBackProps, STATUS, Step } from 'react-joyride'
+import { Joyride, EventData, STATUS, Step } from 'react-joyride'
 import { useTheme } from 'next-themes'
 
 export function DashboardTour() {
@@ -61,7 +61,7 @@ export function DashboardTour() {
     return () => window.removeEventListener('start-dashboard-tour', handleStartTour)
   }, [])
 
-  const handleJoyrideCallback = (data: CallBackProps) => {
+  const handleJoyrideCallback = (data: EventData) => {
     const { status } = data
     const finishedStatuses: string[] = [STATUS.FINISHED, STATUS.SKIPPED]
 
@@ -76,26 +76,25 @@ export function DashboardTour() {
 
   return (
     <Joyride
-      callback={handleJoyrideCallback}
+      onEvent={handleJoyrideCallback}
       continuous
-      hideCloseButton
       run={run}
       scrollToFirstStep
-      showProgress
-      showSkipButton
       steps={steps}
+      options={{
+        buttons: ['back', 'primary', 'skip'],
+        showProgress: true,
+        zIndex: 10000,
+        primaryColor: '#10b981', // green-500 equivalent (or use primary hex)
+        textColor: isDark ? '#f8fafc' : '#0f172a',
+        backgroundColor: isDark ? '#1e293b' : '#ffffff',
+        overlayColor: isDark ? 'rgba(0, 0, 0, 0.7)' : 'rgba(0, 0, 0, 0.5)',
+      }}
       styles={{
-        options: {
-          zIndex: 10000,
-          primaryColor: '#10b981', // green-500 equivalent (or use primary hex)
-          textColor: isDark ? '#f8fafc' : '#0f172a',
-          backgroundColor: isDark ? '#1e293b' : '#ffffff',
-          overlayColor: isDark ? 'rgba(0, 0, 0, 0.7)' : 'rgba(0, 0, 0, 0.5)',
-        },
         tooltipContainer: {
           textAlign: 'left'
         },
-        buttonNext: {
+        buttonPrimary: {
           backgroundColor: 'hsl(var(--primary))',
           borderRadius: '6px',
         },

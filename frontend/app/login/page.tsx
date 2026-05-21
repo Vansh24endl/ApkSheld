@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Shield, Mail, Lock, Eye, EyeOff, Loader2, KeyRound } from 'lucide-react'
+import { Shield, Mail, Lock, Eye, EyeOff, Loader2, KeyRound, HelpCircle, X, ExternalLink, AlertTriangle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -19,6 +19,8 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [isGoogleLoading, setIsGoogleLoading] = useState(false)
+  const [showFirebaseHelp, setShowFirebaseHelp] = useState(false)
+  const [firebaseError, setFirebaseError] = useState<string | null>(null)
   const { login, loginWithOtp, loginWithGoogle } = useAuth()
   const router = useRouter()
 
@@ -159,7 +161,8 @@ export default function LoginPage() {
                         toast.success('Welcome back!')
                         router.push('/dashboard')
                       } else {
-                        toast.error(result.error || 'Failed to login with Google')
+                        setFirebaseError(result.error || 'Failed to login with Google')
+                        setShowFirebaseHelp(true)
                       }
                       setIsGoogleLoading(false)
                     }}
@@ -185,6 +188,58 @@ export default function LoginPage() {
                   Create one
                 </Link>
               </p>
+
+              {/* Dev Sandbox Bypass Section */}
+              <div className="mt-8 rounded-xl border border-dashed border-primary/40 bg-primary/[0.02] p-5 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-primary uppercase tracking-wider">
+                    <Shield className="h-4 w-4 text-primary" />
+                    Developer Sandbox Mode
+                  </div>
+                  <span className="text-[9.5px] bg-primary/10 text-primary px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider">Local Dev</span>
+                </div>
+                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                  If Firebase configuration is not completed or is failing locally, bypass authentication and log in instantly with seeded database accounts.
+                </p>
+                <div className="flex gap-2.5 pt-1">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="flex-1 text-[11px] border-primary/20 hover:bg-primary/5 hover:text-primary hover:border-primary/50 cursor-pointer h-8.5 font-bold"
+                    onClick={async () => {
+                      setIsLoading(true)
+                      const result = await login('analyst@example.com', 'demo123')
+                      if (result.success) {
+                        toast.success('Bypassed successfully! Logged in as Analyst.')
+                        router.push('/dashboard')
+                      } else {
+                        toast.error('Failed to log in with dev account.')
+                      }
+                      setIsLoading(false)
+                    }}
+                  >
+                    Analyst Mode
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="flex-1 text-[11px] border-primary/20 hover:bg-primary/5 hover:text-primary hover:border-primary/50 cursor-pointer h-8.5 font-bold"
+                    onClick={async () => {
+                      setIsLoading(true)
+                      const result = await login('dev@example.com', 'demo123')
+                      if (result.success) {
+                        toast.success('Bypassed successfully! Logged in as Developer.')
+                        router.push('/dashboard')
+                      } else {
+                        toast.error('Failed to log in with dev account.')
+                      }
+                      setIsLoading(false)
+                    }}
+                  >
+                    Developer Mode
+                  </Button>
+                </div>
+              </div>
 
             </>
           ) : (
@@ -245,6 +300,50 @@ export default function LoginPage() {
           </p>
         </div>
       </div>
+
+      {showFirebaseHelp && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
+          <div className="relative w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-xl animate-in zoom-in-95 duration-200">
+            <button 
+              onClick={() => setShowFirebaseHelp(false)} 
+              className="absolute top-4 right-4 text-muted-foreground hover:text-foreground cursor-pointer"
+            >
+              <X className="h-5 w-5" />
+            </button>
+            <div className="flex items-start gap-3 mt-2">
+              <div className="h-10 w-10 rounded-xl bg-destructive/10 border border-destructive/20 flex items-center justify-center shrink-0">
+                <AlertTriangle className="h-6 w-6 text-destructive" />
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-base font-bold text-foreground">Firebase Setup Required</h3>
+                <p className="text-xs text-muted-foreground">Google Login encountered domain or provider restrictions.</p>
+              </div>
+            </div>
+            {firebaseError && (
+              <div className="mt-4 p-3 rounded-lg bg-destructive/5 border border-destructive/10 text-xs text-destructive font-mono overflow-x-auto">
+                {firebaseError}
+              </div>
+            )}
+            <div className="mt-5 space-y-4 text-xs text-muted-foreground">
+              <h4 className="font-bold text-foreground uppercase tracking-wider text-[10px]">Resolve in Firebase Console:</h4>
+              <ol className="list-decimal pl-4 space-y-2">
+                <li>Go to Firebase Console & open your project (<strong>apkshield-e894b</strong>).</li>
+                <li>Enable the <strong>Google Sign-In provider</strong> in Authentication &gt; Sign-in method.</li>
+                <li>Add <strong>localhost</strong> to Authentication &gt; Settings &gt; Authorized domains.</li>
+              </ol>
+            </div>
+            <div className="mt-6 flex justify-end">
+              <Button 
+                onClick={() => setShowFirebaseHelp(false)} 
+                className="h-9 px-4 cursor-pointer text-xs font-bold"
+              >
+                Got it
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
+
