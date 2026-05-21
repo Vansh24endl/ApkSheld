@@ -670,6 +670,7 @@ function auditManifestLocal(xmlContent: string): AuditResult {
 export default function AssistantPage() {
   const { user, isLoading: authLoading, isAuthenticated } = useAuth()
   const router = useRouter()
+  const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://apkshield.onrender.com'
   
   // Navigation & Sections Tab state
   const [activeTab, setActiveTab] = useState<'chat' | 'analyzer'>('chat')
@@ -686,36 +687,6 @@ export default function AssistantPage() {
   const [auditResult, setAuditResult] = useState<AuditResult | null>(null)
 
   const chatEndRef = useRef<HTMLDivElement>(null)
-
-  // Gemini API Key state
-  const [geminiApiKey, setGeminiApiKey] = useState<string | null>(null)
-  const [geminiKeyInput, setGeminiKeyInput] = useState('')
-
-  // Load Gemini API Key on mount
-  useEffect(() => {
-    const savedKey = localStorage.getItem('apkshield_gemini_key')
-    if (savedKey) {
-      setGeminiApiKey(savedKey)
-      setGeminiKeyInput(savedKey)
-    }
-  }, [])
-
-  const handleSaveGeminiKey = () => {
-    if (geminiKeyInput.trim()) {
-      localStorage.setItem('apkshield_gemini_key', geminiKeyInput.trim())
-      setGeminiApiKey(geminiKeyInput.trim())
-      toast.success('Gemini API Key saved securely!')
-    } else {
-      toast.error('Please enter a valid key.')
-    }
-  }
-
-  const handleClearGeminiKey = () => {
-    localStorage.removeItem('apkshield_gemini_key')
-    setGeminiApiKey(null)
-    setGeminiKeyInput('')
-    toast.success('Gemini API Key cleared.')
-  }
 
   // Hook to ask Copilot about a specific audited manifest finding
   const askCopilotAboutFinding = (finding: { title: string; severity: string; description: string; recommendation: string }) => {
@@ -830,73 +801,52 @@ Could you please refine your query with specific terms like **allowBackup, debug
     setInput('')
     setIsTyping(true)
 
-    if (geminiApiKey) {
-      try {
-        const systemPrompt = `You are an expert Android Mobile Security Auditor named ApkShield Copilot. 
+    try {
+      const systemPrompt = `You are an expert Android Mobile Security Auditor named ApkShield Copilot. 
 Provide professional, detailed mobile security recommendations, copy-ready secure code templates (such as secure XML configuration, build.gradle setups, Java/Kotlin examples, Frida hooking scripts, ProGuard/R8 obfuscation rules, etc.), and reference well-known cybersecurity platforms like VirusTotal, Frida, and MobSF where helpful. Keep your tone helpful and professional. Format your response beautifully in standard Markdown.
 
-Here is the current message history and the user's latest query:`;
+Here is the current message history and the user's latest query:`
 
-        const recentMessages = messages.slice(-8)
-        const contents = [
-          {
-            role: 'user',
-            parts: [{ text: systemPrompt }]
-          }
-        ]
+      const recentMessages = messages.slice(-8)
+      const promptBody = [
+        systemPrompt,
+        ...recentMessages.map((msg) => `${msg.role.toUpperCase()}: ${msg.content}`),
+        `USER: ${textToSend}`
+      ].join('\n\n')
 
-        recentMessages.forEach((msg) => {
-          contents.push({
-            role: msg.role === 'user' ? 'user' : 'model',
-            parts: [{ text: msg.content }]
-          })
-        })
+      const token = localStorage.getItem('apk_shield_token')
+      const response = await fetch(`${API_URL}/api/ai/chat`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
+        },
+        body: JSON.stringify({ prompt: promptBody })
+      })
 
-        contents.push({
-          role: 'user',
-          parts: [{ text: textToSend }]
-        })
-
-        const response = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiApiKey}`,
-          {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ contents })
-          }
-        )
-
-        if (!response.ok) {
-          throw new Error(`Gemini API returned status ${response.status}`)
-        }
-
-        const data = await response.json()
-        const textResult = data.candidates?.[0]?.content?.parts?.[0]?.text
-
-        if (textResult) {
-          const aiMessage: Message = {
-            id: Math.random().toString(),
-            role: 'assistant',
-            content: textResult,
-            timestamp: new Date()
-          }
-          setMessages((prev) => [...prev, aiMessage])
-        } else {
-          throw new Error('Invalid response structure from Gemini API')
-        }
-      } catch (err: any) {
-        console.error('Gemini API Error:', err)
-        toast.error('Gemini API call failed. Falling back to offline scanner.')
-        fallbackOffline(textToSend)
-      } finally {
-        setIsTyping(false)
+      if (!response.ok) {
+        throw new Error(`AI API returned status ${response.status}`)
       }
-    } else {
-      // Simulate offline AI processing delay
-      await new Promise((res) => setTimeout(res, 1000))
+
+      const data = await response.json()
+      const textResult = data.candidates?.[0]?.content?.parts?.[0]?.text
+
+      if (textResult) {
+        const aiMessage: Message = {
+          id: Math.random().toString(),
+          role: 'assistant',
+          content: textResult,
+          timestamp: new Date()
+        }
+        setMessages((prev) => [...prev, aiMessage])
+      } else {
+        throw new Error('Invalid response structure from AI API')
+      }
+    } catch (err: any) {
+      console.error('AI API Error:', err)
+      toast.error('AI request failed. Falling back to offline scanner.')
       fallbackOffline(textToSend)
+    } finally {
       setIsTyping(false)
     }
   }
@@ -961,46 +911,12 @@ Here is the current message history and the user's latest query:`;
             {/* Gemini AI Integration Card */}
             <div className="rounded-xl border border-border bg-muted/30 p-4 space-y-3 shadow-xs">
               <div className="flex items-center gap-2">
-                <Key className="h-4 w-4 text-primary" />
-                <span className="text-xs font-semibold text-foreground">Gemini AI Integration</span>
+                <Shield className="h-4 w-4 text-primary" />
+                <span className="text-xs font-semibold text-foreground">Secure AI Proxy</span>
               </div>
               <p className="text-[10.5px] text-muted-foreground leading-relaxed">
-                Enter your Gemini API Key to enable real-time dynamic chat with actual AI models. Key is saved client-side only.
+                Your Gemini key is now kept on the backend in `backend/.env`. The browser only sends prompts to `/api/ai/chat`, so the key is not exposed in localStorage or network payloads.
               </p>
-              <div className="space-y-2">
-                <input
-                  type="password"
-                  placeholder="AIzaSy..."
-                  value={geminiKeyInput}
-                  onChange={(e) => setGeminiKeyInput(e.target.value)}
-                  className="w-full bg-muted/60 border border-border/80 rounded-lg px-2.5 py-1.5 text-[11px] font-mono focus:outline-hidden focus:ring-1 focus:ring-primary text-foreground"
-                />
-                <div className="flex gap-2">
-                  <Button 
-                    size="sm" 
-                    onClick={handleSaveGeminiKey}
-                    className="flex-1 text-[11px] py-1 h-7 bg-primary text-primary-foreground hover:bg-primary/95 cursor-pointer font-bold"
-                  >
-                    Save Key
-                  </Button>
-                  {geminiApiKey && (
-                    <Button 
-                      size="sm" 
-                      variant="outline"
-                      onClick={handleClearGeminiKey}
-                      className="text-[11px] py-1 h-7 border-border hover:bg-muted text-red-500 cursor-pointer font-bold"
-                    >
-                      Clear
-                    </Button>
-                  )}
-                </div>
-              </div>
-              {geminiApiKey && (
-                <div className="flex items-center gap-1.5 text-[9.5px] text-green-500 font-bold uppercase tracking-wider">
-                  <div className="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse" />
-                  Gemini API Active
-                </div>
-              )}
             </div>
 
             <div className="h-px bg-border/50 my-1" />
@@ -1088,46 +1004,12 @@ Here is the current message history and the user's latest query:`;
               {/* Mobile Gemini AI Integration Card */}
               <div className="rounded-xl border border-border bg-muted/30 p-4 space-y-3 shadow-xs">
                 <div className="flex items-center gap-2">
-                  <Key className="h-4 w-4 text-primary" />
-                  <span className="text-xs font-semibold text-foreground">Gemini AI Integration</span>
+                  <Shield className="h-4 w-4 text-primary" />
+                  <span className="text-xs font-semibold text-foreground">Secure AI Proxy</span>
                 </div>
                 <p className="text-[10.5px] text-muted-foreground leading-relaxed">
-                  Enter your Gemini API Key to enable real-time dynamic chat with actual AI models. Key is saved client-side only.
+                  Prompts go to your backend route `/api/ai/chat`. The Gemini key stays server-side in `backend/.env` and is never stored in the browser.
                 </p>
-                <div className="space-y-2">
-                  <input
-                    type="password"
-                    placeholder="AIzaSy..."
-                    value={geminiKeyInput}
-                    onChange={(e) => setGeminiKeyInput(e.target.value)}
-                    className="w-full bg-muted/60 border border-border/80 rounded-lg px-2.5 py-1.5 text-[11px] font-mono focus:outline-hidden focus:ring-1 focus:ring-primary text-foreground"
-                  />
-                  <div className="flex gap-2">
-                    <Button 
-                      size="sm" 
-                      onClick={handleSaveGeminiKey}
-                      className="flex-1 text-[11px] py-1 h-7 bg-primary text-primary-foreground hover:bg-primary/95 cursor-pointer font-bold"
-                    >
-                      Save Key
-                    </Button>
-                    {geminiApiKey && (
-                      <Button 
-                        size="sm" 
-                        variant="outline"
-                        onClick={handleClearGeminiKey}
-                        className="text-[11px] py-1 h-7 border-border hover:bg-muted text-red-500 cursor-pointer font-bold"
-                      >
-                        Clear
-                      </Button>
-                    )}
-                  </div>
-                </div>
-                {geminiApiKey && (
-                  <div className="flex items-center gap-1.5 text-[9.5px] text-green-500 font-bold uppercase tracking-wider">
-                    <div className="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse" />
-                    Gemini API Active
-                  </div>
-                )}
               </div>
 
               <div className="h-px bg-border/50 my-1" />
