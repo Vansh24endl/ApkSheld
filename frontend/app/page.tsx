@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Shield, Bug, FileSearch, Lock, Zap, BarChart3, Users } from 'lucide-react'
+import { Shield, Bug, FileSearch, Lock, Zap, BarChart3, Users, Bot, Sparkles, ArrowRight } from 'lucide-react'
 import { Header } from '@/components/layout/header'
 import { HeroActions } from '@/components/hero-actions'
 import { CtaActions } from '@/components/cta-actions'
@@ -153,26 +153,87 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* CTA Section
-      <section className="py-24">
+      {/* AI Security Copilot Spotlight Section */}
+      <section className="py-24 relative overflow-hidden border-t border-border/50 bg-slate-900/[0.02] dark:bg-slate-950/[0.01]">
+        {/* Background ambient glows */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-96 w-96 rounded-full bg-primary/5 blur-3xl pointer-events-none" />
+        
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/20 via-card to-accent/20 p-12 text-center">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-primary/10 to-transparent" />
-            <div className="relative">
-              <Shield className="mx-auto mb-6 h-16 w-16 text-primary" />
-              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-                Ready to Secure Your Applications?
-              </h2>
-              <p className="mx-auto mt-4 max-w-xl text-muted-foreground">
-                Start analyzing your APK files today and discover vulnerabilities before attackers do.
-              </p>
-              <div className="mt-8">
-                <CtaActions />
+          <div className="relative overflow-hidden rounded-3xl border border-primary/10 bg-gradient-to-br from-card/85 via-card/50 to-muted/20 backdrop-blur-xl p-8 sm:p-12 md:p-14 shadow-xl">
+            {/* Cyber Grid mesh overlay */}
+            <div className="absolute inset-0 pointer-events-none opacity-[0.03] dark:opacity-[0.05] bg-[radial-gradient(#d65d45_1px,transparent_1px)] [background-size:20px_20px]" />
+            
+            <div className="relative flex flex-col lg:flex-row items-center justify-between gap-12">
+              <div className="space-y-6 max-w-xl text-left">
+                {/* Glowing Badge */}
+                <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-primary animate-pulse">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  New AI Copilot Active
+                </div>
+                
+                <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
+                  Meet Your Intelligent <span className="text-primary">Mobile Security Copilot</span>
+                </h2>
+                
+                <p className="text-muted-foreground text-sm sm:text-base leading-relaxed">
+                  Stuck deciphering complex manifest warnings or security leaks? APK Shield Copilot integrates seamlessly with our sandbox audits to explain dangerous permissions, audit component exposure, and generate secure coding fixes instantly.
+                </p>
+
+                <ul className="space-y-3.5 text-xs sm:text-sm text-muted-foreground font-medium">
+                  <li className="flex items-center gap-3">
+                    <div className="h-6 w-6 rounded-lg bg-primary/15 flex items-center justify-center text-primary shrink-0">
+                      <Bot className="h-4 w-4" />
+                    </div>
+                    <span>Interactive security vulnerabilities fix explanations inside Security Chat.</span>
+                  </li>
+                  <li className="flex items-center gap-3">
+                    <div className="h-6 w-6 rounded-lg bg-primary/15 flex items-center justify-center text-primary shrink-0">
+                      <Shield className="h-4 w-4" />
+                    </div>
+                    <span>Automatic conversion of audited manifest findings into copy-ready secure configs.</span>
+                  </li>
+                </ul>
+
+                <div className="pt-2">
+                  <Link href="/assistant">
+                    <button className="group relative overflow-hidden bg-primary hover:bg-primary/95 text-primary-foreground font-bold text-sm px-6 py-3 rounded-xl shadow-[0_0_15px_rgba(var(--primary),0.3)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_0_25px_rgba(var(--primary),0.5)] border-none flex items-center gap-2 cursor-pointer">
+                      <span>Launch AI Assistant</span>
+                      <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+                    </button>
+                  </Link>
+                </div>
+              </div>
+
+              {/* Graphical Preview Card */}
+              <div className="relative w-full max-w-md shrink-0">
+                <div className="rounded-2xl border border-border bg-slate-950/40 p-6 shadow-lg relative overflow-hidden group/card hover:border-primary/20 transition-all duration-300">
+                  <div className="absolute top-0 right-0 h-16 w-16 bg-radial-gradient from-primary/10 to-transparent blur-md pointer-events-none" />
+                  
+                  {/* Decorative terminal lines resembling chat */}
+                  <div className="space-y-4 font-mono text-[11px] text-left">
+                    <div className="flex gap-2.5">
+                      <div className="h-6 w-6 rounded bg-primary/15 text-primary flex items-center justify-center text-[10px] font-bold">U</div>
+                      <div className="bg-primary/10 border border-primary/25 rounded-xl p-2.5 text-primary-foreground max-w-[85%] font-sans text-xs">
+                        How do I remediate <code className="font-mono text-[10.5px] bg-primary/20 px-1 rounded">allowBackup="true"</code> inside AndroidManifest?
+                      </div>
+                    </div>
+                    
+                    <div className="flex gap-2.5">
+                      <div className="h-6 w-6 rounded bg-primary/20 text-primary flex items-center justify-center text-xs">
+                        <Bot className="h-3.5 w-3.5 text-primary" />
+                      </div>
+                      <div className="bg-muted border border-border/80 rounded-xl p-3 text-foreground max-w-[85%] font-sans text-xs space-y-2 leading-relaxed">
+                        <p className="font-bold text-primary flex items-center gap-1">🛡️ Insecure Backups Fix:</p>
+                        <p className="text-[11px] text-muted-foreground">Always specify <code className="bg-muted/80 px-1.5 py-0.5 rounded text-red-400 font-semibold font-mono text-[10px]">android:allowBackup="false"</code> in production release manifests to block ADB private data sandbox back-ups.</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </section> */}
+      </section>
 
       {/* Team Section */}
       <section id="team" className="py-24 bg-muted/30 border-t border-border/50">

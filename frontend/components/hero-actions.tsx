@@ -17,6 +17,12 @@ export function HeroActions() {
             <ChevronRight className="h-4 w-4" />
           </Button>
         </Link>
+        <Link href="/assistant">
+          <Button size="lg" variant="outline" className="gap-2 hover:bg-muted">
+            AI Assistant
+            <ChevronRight className="h-4 w-4" />
+          </Button>
+        </Link>
       </div>
     )
   }
