@@ -22,7 +22,7 @@ import {
 import { cn } from '@/lib/utils'
 
 export default function SettingsPage() {
-  const { user, isAuthenticated, isLoading, updateProfile } = useAuth()
+  const { user, isAuthenticated, isLoading, updateProfile, changePassword } = useAuth()
   const { theme: currentTheme, setTheme } = useTheme()
   const router = useRouter()
   const [activeTab, setActiveTab] = useState('profile')
@@ -31,6 +31,8 @@ export default function SettingsPage() {
   
   const [name, setName] = useState('')
   const [avatar, setAvatar] = useState('')
+  const [currentPassword, setCurrentPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
 
   useEffect(() => {
     if (user) {
@@ -53,6 +55,16 @@ export default function SettingsPage() {
     if (activeTab === 'profile') {
       const result = await updateProfile({ name, avatar })
       if (result.success) {
+        setSaved(true)
+        setTimeout(() => setSaved(false), 2000)
+      } else {
+        alert('Error saving: ' + result.error)
+      }
+    } else if (activeTab === 'security') {
+      const result = await changePassword(currentPassword, newPassword)
+      if (result.success) {
+        setCurrentPassword('')
+        setNewPassword('')
         setSaved(true)
         setTimeout(() => setSaved(false), 2000)
       } else {
@@ -264,11 +276,23 @@ export default function SettingsPage() {
                       <h3 className="font-medium text-lg">Change Password</h3>
                       <div className="grid gap-2">
                         <label className="text-sm font-medium">Current Password</label>
-                        <input type="password" placeholder="••••••••" className="flex h-10 w-full rounded-md border border-input bg-background/50 px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:border-primary transition-all" />
+                        <input
+                          type="password"
+                          placeholder="••••••••"
+                          value={currentPassword}
+                          onChange={(e) => setCurrentPassword(e.target.value)}
+                          className="flex h-10 w-full rounded-md border border-input bg-background/50 px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:border-primary transition-all"
+                        />
                       </div>
                       <div className="grid gap-2">
                         <label className="text-sm font-medium">New Password</label>
-                        <input type="password" placeholder="••••••••" className="flex h-10 w-full rounded-md border border-input bg-background/50 px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:border-primary transition-all" />
+                        <input
+                          type="password"
+                          placeholder="••••••••"
+                          value={newPassword}
+                          onChange={(e) => setNewPassword(e.target.value)}
+                          className="flex h-10 w-full rounded-md border border-input bg-background/50 px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:border-primary transition-all"
+                        />
                       </div>
                     </div>
                   </div>

@@ -187,24 +187,24 @@ export default function DashboardPage() {
           {/* Left Column: Recent Scans & Activity */}
           <div className="lg:col-span-2 space-y-6">
             <div id="tour-recent-scans" className="rounded-xl border border-border bg-card">
-              <div className="flex items-center justify-between border-b border-border p-4">
-                <div className="flex items-center gap-2">
+                  <div className="flex flex-col gap-3 border-b border-border p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex items-center gap-2">
                   <Clock className="h-5 w-5 text-muted-foreground" />
                   <h2 className="font-semibold">Recent Scans</h2>
                 </div>
-                <div className="flex items-center gap-2">
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                   <Button 
                     variant="ghost" 
                     size="sm" 
                     onClick={handleClearScans} 
                     disabled={isClearing || scans.length === 0} 
-                    className="text-red-500 hover:text-red-600 hover:bg-red-500/10"
+                        className="w-full justify-center text-red-500 hover:text-red-600 hover:bg-red-500/10 sm:w-auto"
                   >
                     <Trash className="h-4 w-4 mr-1.5" />
                     {isClearing ? 'Clearing...' : 'Clear All'}
                   </Button>
                   <Link href="/history">
-                    <Button variant="ghost" size="sm">View All</Button>
+                        <Button variant="ghost" size="sm" className="w-full sm:w-auto">View All</Button>
                   </Link>
                 </div>
               </div>
@@ -225,8 +225,8 @@ export default function DashboardPage() {
                       href={`/report/${report.apkId}`}
                       className="block rounded-lg border border-border/50 p-3 transition-colors hover:bg-muted/50"
                     >
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm font-medium truncate max-w-[200px]">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="min-w-0 max-w-[140px] truncate text-sm font-medium sm:max-w-[200px]">
                           {report.manifest?.packageName?.split('.').pop() || 'Unknown App'}
                         </span>
                         <span className={`text-xs font-medium ${

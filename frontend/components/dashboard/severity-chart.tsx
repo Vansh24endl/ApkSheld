@@ -28,13 +28,13 @@ export function SeverityChart({ critical, high, medium, low }: SeverityChartProp
   const hasData = data.length > 0
 
   return (
-    <div className="rounded-xl border border-border bg-card p-4 flex flex-col">
+    <div className="flex flex-col rounded-xl border border-border bg-card p-4 sm:p-4">
       <h2 className="mb-4 flex items-center gap-2 font-semibold">
         <ShieldAlert className="h-5 w-5 text-muted-foreground" />
         Vulnerability Distribution
       </h2>
       
-      <div className="h-[250px] w-full relative flex items-center justify-center">
+      <div className="relative flex h-[220px] w-full items-center justify-center sm:h-[250px]">
         {hasData ? (
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>

@@ -35,6 +35,7 @@ interface AuthContextType {
   signup: (email: string, password: string, name: string, role: UserRole) => Promise<{ success: boolean; error?: string; requireOtp?: boolean }>
   loginWithGoogle: () => Promise<{ success: boolean; error?: string }>
   updateProfile: (updates: Partial<User>) => Promise<{ success: boolean; error?: string }>
+  changePassword: (currentPassword: string, newPassword: string) => Promise<{ success: boolean; error?: string }>
   logout: () => void
 }
 
@@ -204,6 +205,35 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, [user])
 
+  const changePassword = useCallback(async (currentPassword: string, newPassword: string) => {
+    if (!user) return { success: false, error: 'User not authenticated' }
+
+    if (!currentPassword || !newPassword) {
+      return { success: false, error: 'Both current and new password are required' }
+    }
+
+    if (currentPassword === newPassword) {
+      return { success: false, error: 'New password must be different from the current password' }
+    }
+
+    try {
+      const currentUser = await validateUserCredentials(user.email, currentPassword)
+      if (!currentUser) {
+        return { success: false, error: 'Current password is incorrect' }
+      }
+
+      const updatedUser = await updateUser(user.email, { password: newPassword } as Partial<User>)
+      if (updatedUser) {
+        setUser(updatedUser)
+        return { success: true }
+      }
+
+      return { success: false, error: 'Failed to update password' }
+    } catch (e: any) {
+      return { success: false, error: e.message || 'An error occurred while updating password' }
+    }
+  }, [user])
+
   const logout = useCallback(() => {
     localStorage.removeItem(AUTH_TOKEN_KEY)
     setUser(null)
@@ -220,6 +250,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         signup,
         loginWithGoogle,
         updateProfile,
+        changePassword,
         logout,
       }}
     >

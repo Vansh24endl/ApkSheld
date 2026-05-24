@@ -68,8 +68,8 @@ export function ScanHistoryTable({ scans, showActions = true }: ScanHistoryTable
   }
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full">
+    <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
+      <table className="min-w-[760px] w-full">
         <thead>
           <tr className="border-b border-border">
             <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">File</th>
@@ -96,7 +96,7 @@ export function ScanHistoryTable({ scans, showActions = true }: ScanHistoryTable
                   <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
                     <FileIcon className="h-5 w-5" />
                   </div>
-                  <span className="font-medium truncate max-w-[200px]">{scan.fileName}</span>
+                  <span className="min-w-0 max-w-[180px] truncate font-medium sm:max-w-[200px]">{scan.fileName}</span>
                 </div>
               </td>
               <td className="py-4 px-4">

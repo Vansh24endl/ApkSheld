@@ -48,17 +48,17 @@ export function StatsCard({
 
   return (
     <div className={cn(
-      'relative overflow-hidden rounded-xl border bg-card p-6 transition-all hover:bg-card/80',
+      'relative overflow-hidden rounded-xl border bg-card p-4 transition-all hover:bg-card/80 sm:p-6',
       styles.border,
       className
     )}>
       {/* Background decoration */}
       <div className="absolute -right-4 -top-4 h-24 w-24 rounded-full bg-primary/5 blur-2xl" />
       
-      <div className="relative flex items-start justify-between">
-        <div>
+      <div className="relative flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
           <p className="text-sm font-medium text-muted-foreground">{title}</p>
-          <p className="mt-2 text-3xl font-bold tracking-tight">{value}</p>
+          <p className="mt-2 break-words text-2xl font-bold tracking-tight sm:text-3xl">{value}</p>
           
           {trend && (
             <p className={cn(
@@ -70,7 +70,7 @@ export function StatsCard({
           )}
         </div>
         
-        <div className={cn('flex h-12 w-12 items-center justify-center rounded-lg', styles.icon)}>
+        <div className={cn('flex h-12 w-12 items-center justify-center rounded-lg self-end sm:self-auto', styles.icon)}>
           <Icon className="h-6 w-6" />
         </div>
       </div>

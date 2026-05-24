@@ -96,6 +96,9 @@ export async function updateUser(email: string, updates: Partial<User>): Promise
   // Ensure we don't update immutable fields like email or id here unless strictly needed
   delete safeUpdates.email
   delete safeUpdates.id
+  if (typeof safeUpdates.password === 'string' && safeUpdates.password.length > 0) {
+    safeUpdates.password = hashPassword(safeUpdates.password)
+  }
   
   const updatedUser = await UserModel.findOneAndUpdate(
     { email },
